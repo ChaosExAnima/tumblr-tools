@@ -3,3 +3,4 @@ build
 posts
 meili_data
 .env
+.DS_Store

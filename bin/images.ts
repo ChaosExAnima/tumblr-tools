@@ -1,8 +1,9 @@
 #!/usr/bin/env -S pnpm tsx
 
-import { access, mkdir, writeFile } from 'fs/promises';
 import minimist from 'minimist';
-import { join } from 'path';
+import { Buffer } from 'node:buffer';
+import { access, mkdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 
 import { blogNameFromArgs } from '../lib/helpers';
 import { debug } from '../lib/logging';
@@ -42,6 +43,10 @@ async function findImagesToDownload(post: Post) {
 			downloadImages.set(key, image);
 		}
 	}
+	if (downloadImages.size === 0) {
+		debug('No images to download for post:', post.id);
+		return;
+	}
 	debug('Downloading', downloadImages.size, 'images for post:', post.id);
 
 	await mkdir(path, { recursive: true });
@@ -60,20 +65,30 @@ async function downloadImage(path: string, image: Image) {
 		await access(path);
 		debug('Image already downloaded:', path);
 		return;
-	} catch (err) {
+	} catch {} // eslint-disable-line no-empty
+	try {
 		if (wet) {
 			const response = await fetch(image.url);
+			if (!response.ok) {
+				throw new Error(
+					'Failed to download image: ' + response.statusText,
+				);
+			}
 			const buffer = await response.arrayBuffer();
 			await writeFile(path, Buffer.from(buffer));
 		}
-		debug('Downloaded image:', path);
+	} catch (err) {
+		console.error('Error downloading image:', image.url, err);
+		return;
 	}
+	debug('Downloaded image:', path);
 }
 
 async function main() {
 	const blogName = blogNameFromArgs();
 	const posts = await loadPosts(blogName);
-	Promise.all(posts.map(findImagesToDownload));
+	debug('Found', posts.length, 'posts');
+	await Promise.all(posts.map(findImagesToDownload));
 }
 
 main();
