@@ -58,6 +58,7 @@ async function main() {
 			for (const [value, count] of Object.entries(values)) {
 				console.log(`\t${value}: ${count}`);
 			}
+			console.log();
 		}
 	}
 }
