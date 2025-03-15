@@ -13,8 +13,18 @@ export function chunk<Type>(
 	return cache;
 }
 
+let args = null;
+
+export function parseArgs(key?: string) {
+	args = args || minimist(process.argv.slice(2));
+	if (key) {
+		return args[key];
+	}
+	return args;
+}
+
 export function blogNameFromArgs(): string {
-	const args = minimist(process.argv.slice(2));
+	const args = parseArgs();
 	if (args._.length === 0) {
 		throw new Error('Blog name is not set');
 	}

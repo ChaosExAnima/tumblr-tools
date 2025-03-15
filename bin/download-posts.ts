@@ -5,7 +5,7 @@ import path from 'path';
 
 import type { BlogPostsResponse, Post } from '../lib/types';
 
-import { blogNameFromArgs } from '../lib/helpers';
+import { blogNameFromArgs, parseArgs } from '../lib/helpers';
 import { debug } from '../lib/logging';
 import { loadPosts, postPath } from '../lib/posts';
 import {
@@ -73,11 +73,14 @@ async function* postGenerator(
 async function main() {
 	const blogName = blogNameFromArgs();
 	const client = tumblrClient();
-	const currentPosts = await loadPosts(blogName);
-	const latestTimestamp = currentPosts.reduce(
-		(max, post) => Math.max(max, post.timestamp),
-		0,
-	);
+	let latestTimestamp = 0;
+	if (!parseArgs('all')) {
+		const currentPosts = await loadPosts(blogName);
+		latestTimestamp = currentPosts.reduce(
+			(max, post) => Math.max(max, post.timestamp),
+			0,
+		);
+	}
 	let downloadedPosts = 0;
 	for await (const post of postGenerator(client, blogName, latestTimestamp)) {
 		await saveToFile(post);
