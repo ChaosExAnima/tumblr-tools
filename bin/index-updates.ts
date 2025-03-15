@@ -22,6 +22,7 @@ async function main() {
 			'exactness',
 		]),
 		index.updateFilterableAttributes([
+			'blog_name',
 			'is_reblog',
 			'state',
 			'tags',

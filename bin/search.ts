@@ -16,10 +16,19 @@ async function main() {
 	}
 
 	const facets = args.facets === true;
-	const filter = args.filter;
 	const page = args.page ? parseInt(args.page, 10) : 1;
 	const query = args._.join(' ');
 	const sort = args.sort ? String(args.sort).split(',') : [];
+	const blog: string = args.blog;
+	let filter = '';
+	if (blog) {
+		filter = `blog_name = ${blog}`;
+		if (args.filter) {
+			filter += ` AND ${args.filter}`;
+		}
+	} else if (args.filter) {
+		filter = args.filter;
+	}
 
 	const index = searchClient();
 	const response = await index.search(query, {
