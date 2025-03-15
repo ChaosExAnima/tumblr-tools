@@ -31,6 +31,14 @@ function imageKey(image: Image) {
 
 async function findImagesToDownload(post: Post) {
 	const images = post.photos?.map((photo) => photo.original_size) ?? [];
+	if (post.body) {
+		const matches = post.body.matchAll(
+			/src="(https:\/\/\d+\.media\.tumblr\.com\/[^"]+)/g,
+		);
+		images.push(
+			...matches.map((match) => ({ url: match[1], height: 0, width: 0 })),
+		);
+	}
 	if (images.length === 0) {
 		return;
 	}
