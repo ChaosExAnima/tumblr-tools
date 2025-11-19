@@ -16,7 +16,7 @@
   "dependencies": {
     "colors": "^1.4.0",
     "dotenv": "^16.4.7",
-    "glob": "^10.4.5",
+    "glob": "^10.5.0",
     "meilisearch": "^0.40.0",
     "minimist": "^1.2.8",
     "p-ratelimit": "^1.0.1",
